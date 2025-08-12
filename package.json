@@ -1,0 +1,18 @@
+{
+  "name": "apidocs",
+  "version": "1.0.0",
+  "main": "index.js",
+  "author": "itzMiney <michael@itzminey.dev>",
+  "license": "MIT",
+  "scripts": {
+    "redoc:serve": "redocly preview",
+    "redoc:build": "redocly build-docs openapi.yaml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.0.4"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  }
+}

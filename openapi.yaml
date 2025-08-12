@@ -1,0 +1,819 @@
+openapi: 3.0.3
+info:
+  title: Pterodactyl API Reference
+  version: 1.0.0
+  description: |
+    Welcome to the Pterodactyl v1 API documentation. This documentation is unofficial and provided by Dashflo.
+  
+    If you find any errors throughout this API reference, please let us know. A special thanks to everyone who has helped contribute!
+  
+    Pterodactyl Links: [Website](https://pterodactyl.io) | [GitHub](https://github.com/pterodactyl) | [Discord](https://discord.gg/pterodactyl)
+  
+    ## Authentication
+
+    A user can generate a client API key from: [https://pterodactyl.app/account/api](https://pterodactyl.app/account/api)  
+    An admin can generate an application API key from: [https://pterodactyl.app/admin/api](https://pterodactyl.app/admin/api)  
+
+    API keys are entered as bearer tokens with all API requests. Here is an example CURL request:
+
+    ```bash
+    curl "<endpoint>" \
+      -H "Authorization: Bearer <API-Key>" \
+      -H "Content-Type: application/json" \
+      -H "Accept: Application/vnd.pterodactyl.v1+json"
+    ```
+
+    ## Rate Limits
+
+    240 requests can be made each minute. Headers are returned to show the limit, and how many are used within the minute:
+
+    ```
+    x-ratelimit-limit: 240
+    x-ratelimit-remaining: 237
+    ```
+
+    ## Docs Guide
+
+    Some API routes require data input or have additional information that can be provided. The route will include table(s) with the available parameters.
+
+    | Name               | Description                                                                                      |
+    |--------------------|------------------------------------------------------------------------------------------------|
+    | Include parameters  | List of parameters that can be used after adding `?include=<parameters>,<more-parameters>` to the route |
+    | Available parameters| List of all the different parameters available such as `?example=something&example2=something`   |
+    | Filters            | Filter the data to only include certain information, e.g. `?filter[uuid]=something`             |
+    | Sort by             | Sort the returned results, e.g. `?sort=-id`. Add a `-` before the sort type to reverse the order |
+    | Fields              | Data input fields                                                                               |
+
+    You can combine multiple filters; for example, adding `&filter[uuid]=3387` will return only matching results.
+
+x-tagGroups:
+  - name: Client API
+    tags:
+      - List Servers
+      - Show Permissions
+      - Account
+      - Client Servers
+  - name: Application API
+    tags:
+      - Users
+      - Nodes
+      - Locations
+      - Servers
+      - Nests
+
+components:
+  securitySchemes:
+    ClientApiAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: "PTLC_TOKEN"
+      description: "Bearer token for Client API starting with `ptlc_`"
+    ApplicationApiAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: "PTLA_TOKEN"
+      description: "Bearer token for Application API starting with `ptla_`"
+
+security: []
+
+paths:
+  /api/client:
+    get:
+      tags:
+        - List Servers
+      summary: Lists all servers of the client
+      security:
+        - ClientApiAuth: []
+      responses:
+        '200':
+          description: Successful response with client servers list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    example: list
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        object:
+                          type: string
+                          example: server
+                        attributes:
+                          type: object
+                          properties:
+                            server_owner:
+                              type: boolean
+                              example: true
+                            identifier:
+                              type: string
+                              example: 1a7ce997
+                            uuid:
+                              type: string
+                              format: uuid
+                              example: 1a7ce997-259b-452e-8b4e-cecc464142ca
+                            name:
+                              type: string
+                              example: Gaming
+                            node:
+                              type: string
+                              example: Test
+                            sftp_details:
+                              type: object
+                              properties:
+                                ip:
+                                  type: string
+                                  example: pterodactyl.file.properties
+                                port:
+                                  type: integer
+                                  example: 2022
+                            description:
+                              type: string
+                              example: Matt from Wii Sports
+                            limits:
+                              type: object
+                              properties:
+                                memory:
+                                  type: integer
+                                  example: 512
+                                swap:
+                                  type: integer
+                                  example: 0
+                                disk:
+                                  type: integer
+                                  example: 200
+                                io:
+                                  type: integer
+                                  example: 500
+                                cpu:
+                                  type: integer
+                                  example: 0
+                            feature_limits:
+                              type: object
+                              properties:
+                                databases:
+                                  type: integer
+                                  example: 5
+                                allocations:
+                                  type: integer
+                                  example: 5
+                                backups:
+                                  type: integer
+                                  example: 2
+                            is_suspended:
+                              type: boolean
+                              example: false
+                            is_installing:
+                              type: boolean
+                              example: false
+                            relationships:
+                              type: object
+                              properties:
+                                allocations:
+                                  type: object
+                                  properties:
+                                    object:
+                                      type: string
+                                      example: list
+                                    data:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          object:
+                                            type: string
+                                            example: allocation
+                                          attributes:
+                                            type: object
+                                            properties:
+                                              id:
+                                                type: integer
+                                                example: 1
+                                              ip:
+                                                type: string
+                                                example: 45.86.168.218
+                                              ip_alias:
+                                                nullable: true
+                                                type: string
+                                                example: null
+                                              port:
+                                                type: integer
+                                                example: 25565
+                                              notes:
+                                                nullable: true
+                                                type: string
+                                                example: null
+                                              is_default:
+                                                type: boolean
+                                                example: true
+              example:
+                object: "list"
+                data:
+                  - object: "server"
+                    attributes:
+                      server_owner: true
+                      identifier: "1a7ce997"
+                      uuid: "1a7ce997-259b-452e-8b4e-cecc464142ca"
+                      name: "Gaming"
+                      node: "Test"
+                      sftp_details:
+                        ip: "pterodactyl.file.properties"
+                        port: 2022
+                      description: "Matt from Wii Sports"
+                      limits:
+                        memory: 512
+                        swap: 0
+                        disk: 200
+                        io: 500
+                        cpu: 0
+                      feature_limits:
+                        databases: 5
+                        allocations: 5
+                        backups: 2
+                      is_suspended: false
+                      is_installing: false
+                      relationships:
+                        allocations:
+                          object: "list"
+                          data:
+                            - object: "allocation"
+                              attributes:
+                                id: 1
+                                ip: "45.86.168.218"
+                                ip_alias: null
+                                port: 25565
+                                notes: null
+                                is_default: true
+                            - object: "allocation"
+                              attributes:
+                                id: 2
+                                ip: "45.86.168.218"
+                                ip_alias: null
+                                port: 25566
+                                notes: "Votifier"
+                                is_default: false
+                meta:
+                  pagination:
+                    total: 1
+                    count: 1
+                    per_page: 50
+                    current_page: 1
+                    total_pages: 1
+                    links: { }
+      parameters:
+        - in: header
+          name: Accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+        - in: header
+          name: Content-Type
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+
+  /api/client/permissions:
+    get:
+      tags:
+        - Show Permissions
+      summary: Show the permissions of the client
+      security:
+        - ClientApiAuth: [ ]
+      responses:
+        '200':
+          description: Successful response returning system permissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    example: system_permissions
+                  attributes:
+                    type: object
+                    properties:
+                      permissions:
+                        type: object
+                        properties:
+                          websocket:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Allows the user to connect to the server websocket, giving them access to view console output and realtime server stats.
+                              keys:
+                                type: object
+                                properties:
+                                  connect:
+                                    type: string
+                                    example: Allows a user to connect to the websocket instance for a server to stream the console.
+                          control:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's ability to control the power state of a server, or send commands.
+                              keys:
+                                type: object
+                                properties:
+                                  console:
+                                    type: string
+                                    example: Allows a user to send commands to the server instance via the console.
+                                  start:
+                                    type: string
+                                    example: Allows a user to start the server if it is stopped.
+                                  stop:
+                                    type: string
+                                    example: Allows a user to stop a server if it is running.
+                                  restart:
+                                    type: string
+                                    example: Allows a user to perform a server restart. This allows them to start the server if it is offline, but not put the server in a completely stopped state.
+                          user:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that allow a user to manage other subusers on a server. They will never be able to edit their own account, or assign permissions they do not have themselves.
+                              keys:
+                                type: object
+                                properties:
+                                  create:
+                                    type: string
+                                    example: Allows a user to create new subusers for the server.
+                                  read:
+                                    type: string
+                                    example: Allows the user to view subusers and their permissions for the server.
+                                  update:
+                                    type: string
+                                    example: Allows a user to modify other subusers.
+                                  delete:
+                                    type: string
+                                    example: Allows a user to delete a subuser from the server.
+                          file:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's ability to modify the filesystem for this server.
+                              keys:
+                                type: object
+                                properties:
+                                  create:
+                                    type: string
+                                    example: Allows a user to create additional files and folders via the Panel or direct upload.
+                                  read:
+                                    type: string
+                                    example: Allows a user to view the contents of a directory and read the contents of a file. Users with this permission can also download files.
+                                  update:
+                                    type: string
+                                    example: Allows a user to update the contents of an existing file or directory.
+                                  delete:
+                                    type: string
+                                    example: Allows a user to delete files or directories.
+                                  archive:
+                                    type: string
+                                    example: Allows a user to archive the contents of a directory as well as decompress existing archives on the system.
+                                  sftp:
+                                    type: string
+                                    example: Allows a user to connect to SFTP and manage server files using the other assigned file permissions.
+                          backup:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's ability to generate and manage server backups.
+                              keys:
+                                type: object
+                                properties:
+                                  create:
+                                    type: string
+                                    example: Allows a user to create new backups for this server.
+                                  read:
+                                    type: string
+                                    example: Allows a user to view all backups that exist for this server.
+                                  update:
+                                    type: string
+                                    example: ""
+                                  delete:
+                                    type: string
+                                    example: Allows a user to remove backups from the system.
+                                  download:
+                                    type: string
+                                    example: Allows a user to download backups.
+                          allocation:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's ability to modify the port allocations for this server.
+                              keys:
+                                type: object
+                                properties:
+                                  read:
+                                    type: string
+                                    example: Allows a user to view the allocations assigned to this server.
+                                  create:
+                                    type: string
+                                    example: Allows a user to assign additional allocations to the server.
+                                  update:
+                                    type: string
+                                    example: Allows a user to change the primary server allocation and attach notes to each allocation.
+                                  delete:
+                                    type: string
+                                    example: Allows a user to delete an allocation from the server.
+                          startup:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's ability to view this server's startup parameters.
+                              keys:
+                                type: object
+                                properties:
+                                  read:
+                                    type: string
+                                    example: ""
+                                  update:
+                                    type: string
+                                    example: ""
+                          database:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's access to the database management for this server.
+                              keys:
+                                type: object
+                                properties:
+                                  create:
+                                    type: string
+                                    example: Allows a user to create a new database for this server.
+                                  read:
+                                    type: string
+                                    example: Allows a user to view the database associated with this server.
+                                  update:
+                                    type: string
+                                    example: Allows a user to rotate the password on a database instance. If the user does not have the view_password permission they will not see the updated password.
+                                  delete:
+                                    type: string
+                                    example: Allows a user to remove a database instance from this server.
+                                  view_password:
+                                    type: string
+                                    example: Allows a user to view the password associated with a database instance for this server.
+                          schedule:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's access to the schedule management for this server.
+                              keys:
+                                type: object
+                                properties:
+                                  create:
+                                    type: string
+                                    example: ""
+                                  read:
+                                    type: string
+                                    example: ""
+                                  update:
+                                    type: string
+                                    example: ""
+                                  delete:
+                                    type: string
+                                    example: ""
+                          settings:
+                            type: object
+                            properties:
+                              description:
+                                type: string
+                                example: Permissions that control a user's access to the settings for this server.
+                              keys:
+                                type: object
+                                properties:
+                                  rename:
+                                    type: string
+                                    example: ""
+                                  reinstall:
+                                    type: string
+                                    example: ""
+                required:
+                  - object
+                  - attributes
+      parameters:
+        - in: header
+          name: Accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+        - in: header
+          name: Content-Type
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+
+  /api/client/account:
+    get:
+      tags:
+        - Account
+      summary: Account details
+      description: Retrieves information about the account
+      security:
+        - ClientApiAuth: [ ]
+      responses:
+        '200':
+          description: Successful user response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    example: user
+                  attributes:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      admin:
+                        type: boolean
+                        example: true
+                      username:
+                        type: string
+                        example: admin
+                      email:
+                        type: string
+                        format: email
+                        example: example@example.com
+                      first_name:
+                        type: string
+                        example: Admin
+                      last_name:
+                        type: string
+                        example: User
+                      language:
+                        type: string
+                        example: en
+                    required:
+                      - id
+                      - admin
+                      - username
+                      - email
+                      - first_name
+                      - last_name
+                      - language
+                required:
+                  - object
+                  - attributes
+              example:
+                object: user
+                attributes:
+                  id: 1
+                  admin: true
+                  username: admin
+                  email: example@example.com
+                  first_name: Admin
+                  last_name: User
+                  language: en
+      parameters:
+        - in: header
+          name: Accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+        - in: header
+          name: Content-Type
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+
+  /api/client/account/two-factor:
+    get:
+      tags:
+        - Account
+      summary: 2FA Details
+      description: Generates a TOTP QR code image to allow the setup of 2FA
+      security:
+        - ClientApiAuth: [ ]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      image_url_data:
+                        type: string
+                        example: "otpauth://totp/Pterodactyl:example%40example.com?secret=LGYOWJEGVRPPGPWATP5ZHOYC7DHAYQ6S&issuer=Pterodactyl"
+                    required:
+                      - image_url_data
+                required:
+                  - data
+      parameters:
+        - in: header
+          name: Accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+        - in: header
+          name: Content-Type
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+    post:
+      tags:
+        - Account
+      summary: Enable 2FA
+      description: Enables TOTP 2FA using the QR code generated by the GET request
+      security:
+        - ClientApiAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  description: TOTP Code
+                  example: "505134"
+      responses:
+        '200':
+          description: Successful response returning recovery tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    example: recovery_tokens
+                  attributes:
+                    type: object
+                    properties:
+                      tokens:
+                        type: array
+                        items:
+                          type: string
+                        example:
+                          - MpBjHH8O08
+                          - D9H0hktN6L
+                          - ho8KiUpeV8
+                          - 06vZEfrYPf
+                          - nFRySZ2ryh
+                          - 7K1cTrhGoV
+                          - n6xpwwlJfv
+                          - hAmyCsZxYO
+                          - 5FiMKFyNpH
+                          - IViSFoRFvW
+
+
+  /api/application/users:
+    get:
+      tags:
+        - Users
+      summary: List users
+      description: Retrieves all users
+      security:
+        - ApplicationApiAuth: [ ]
+      parameters:
+        - in: header
+          name: Accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+        - in: header
+          name: Content-Type
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+          example: application/json
+      responses:
+        '200':
+          description: Successful list of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  object:
+                    type: string
+                    example: list
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        object:
+                          type: string
+                          example: user
+                        attributes:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 1
+                            external_id:
+                              type: string
+                              nullable: true
+                              example: RemoteId1
+                            uuid:
+                              type: string
+                              format: uuid
+                              example: 4de5a357-ed95-426b-aec1-8c328cfe9751
+                            username:
+                              type: string
+                              example: admin
+                            email:
+                              type: string
+                              format: email
+                              example: example@example.com
+                            first_name:
+                              type: string
+                              example: Admin
+                            last_name:
+                              type: string
+                              example: User
+                            language:
+                              type: string
+                              example: en
+                            root_admin:
+                              type: boolean
+                              example: true
+                            '2fa':
+                              type: boolean
+                              example: false
+                            created_at:
+                              type: string
+                              format: date-time
+                              example: '2019-12-22T04:43:29+00:00'
+                            updated_at:
+                              type: string
+                              format: date-time
+                              example: '2020-07-13T13:10:23+00:00'
+                  meta:
+                    type: object
+                    properties:
+                      pagination:
+                        type: object
+                        properties:
+                          total:
+                            type: integer
+                            example: 7
+                          count:
+                            type: integer
+                            example: 7
+                          per_page:
+                            type: integer
+                            example: 50
+                          current_page:
+                            type: integer
+                            example: 1
+                          total_pages:
+                            type: integer
+                            example: 1
+                          links:
+                            type: object
+                            additionalProperties: true
